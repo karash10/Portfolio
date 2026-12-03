@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import CosmicBackground from "@/components/CosmicBackground";
-import FloatingSpaceObjects from "@/components/FloatingSpaceObjects";
-import ScrollProgress from "@/components/ScrollProgress";
-import Header from "@/components/Headers";
-import Footer from "@/components/Footer";
+import DirectionalTransition from "@/components/DirectionalTransition";
+import SharedMorph from "@/components/SharedMorph";
+import TransitionLink from "@/components/TransitionLink";
 import FloatingPlanets from "@/components/FloatingPlanets";
-import { personal } from "@/data/portfolio";
 import { projectDocs } from "@/data/projectDocs";
 import { getProjectById } from "@/lib/projects";
 
@@ -58,28 +54,25 @@ export default async function ProjectDetailsPage({
   }
 
   const doc = projectDocs[id];
-  const githubUrl = project.github || personal.github;
 
   return (
-    <>
-      <CosmicBackground />
-      <FloatingSpaceObjects />
-      <ScrollProgress />
-      <Header />
-
+    <DirectionalTransition>
       <main id="main-content" className="relative z-10 pt-24 sm:pt-28">
         <section className="relative py-14 sm:py-20">
           <FloatingPlanets section="projects" />
           <div className="site-container">
             <div className="mx-auto max-w-4xl">
-              <Link
+              <TransitionLink
                 href="/projects"
+                transitionType="nav-back"
                 className="inline-flex items-center gap-2 kbd text-xs text-[var(--muted-2)] hover:text-[var(--text)] transition-colors"
               >
                 <span aria-hidden="true">&larr;</span>
                 Back to projects
-              </Link>
+              </TransitionLink>
 
+              {/* Same name as the card on /projects: the card morphs into this panel */}
+              <SharedMorph name={`project-${project.id}`}>
               <div className="mt-6 glass rounded-[var(--radius-xl)] border border-[var(--stroke)] p-6 sm:p-8">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <h1 className="section-title text-3xl sm:text-4xl text-[var(--text-strong)]">
@@ -103,18 +96,21 @@ export default async function ProjectDetailsPage({
                   ))}
                 </div>
 
-                <div className="mt-8 flex flex-wrap gap-3">
-                  <a
-                    href={githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-primary shine text-sm"
-                  >
-                    View on GitHub
-                    <span aria-hidden="true">&rarr;</span>
-                  </a>
-                </div>
+                {project.github && (
+                  <div className="mt-8 flex flex-wrap gap-3">
+                    <a
+                      href={project.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-primary shine text-sm"
+                    >
+                      View on GitHub
+                      <span aria-hidden="true">&rarr;</span>
+                    </a>
+                  </div>
+                )}
               </div>
+              </SharedMorph>
 
               <div className="mt-8 grid grid-cols-1 gap-6">
                 <section className="glass rounded-[var(--radius-xl)] border border-[var(--stroke)] p-6 sm:p-7">
@@ -213,8 +209,6 @@ export default async function ProjectDetailsPage({
           </div>
         </section>
       </main>
-
-      <Footer />
-    </>
+    </DirectionalTransition>
   );
 }

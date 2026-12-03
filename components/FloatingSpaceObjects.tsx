@@ -17,9 +17,12 @@ import { useMediaQuery } from "@/hooks/useMediaQuery";
 function Rocket({ opacity }: { opacity: number }) {
   return (
     <div
-      className="fixed pointer-events-none z-[5] hidden sm:block"
+      className="space-object fixed pointer-events-none z-[5] hidden sm:block"
       style={{
+        top: 0,
+        left: 0,
         animation: "rocketDrift 50s linear infinite",
+        willChange: "transform",
         opacity,
       }}
     >
@@ -54,9 +57,12 @@ function Rocket({ opacity }: { opacity: number }) {
 function SpaceStation({ opacity }: { opacity: number }) {
   return (
     <div
-      className="fixed pointer-events-none z-[5] hidden sm:block"
+      className="space-object fixed pointer-events-none z-[5] hidden sm:block"
       style={{
+        top: 0,
+        left: 0,
         animation: "stationDrift 70s linear infinite",
+        willChange: "transform",
         opacity,
       }}
     >
@@ -98,9 +104,12 @@ function SpaceStation({ opacity }: { opacity: number }) {
 function Satellite({ opacity }: { opacity: number }) {
   return (
     <div
-      className="fixed pointer-events-none z-[5] hidden sm:block"
+      className="space-object fixed pointer-events-none z-[5] hidden sm:block"
       style={{
+        top: 0,
+        left: 0,
         animation: "satelliteDrift 60s linear infinite",
+        willChange: "transform",
         opacity,
       }}
     >

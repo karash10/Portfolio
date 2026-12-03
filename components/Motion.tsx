@@ -22,15 +22,18 @@ function useIsMobile() {
 }
 
 // ── Shared easing & durations ──
+// One easing curve (matches --ease-out in globals.css) and one reveal
+// duration, so every section arrives with the same feel.
 const ease = [0.16, 1, 0.3, 1] as const;
+const REVEAL = 0.5;
 
 // ── Fade-up: the workhorse animation (with mobile optimization) ──
 export const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 32 },
+  hidden: { opacity: 0, y: 28 },
   show: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.7, ease },
+    transition: { duration: REVEAL, ease },
   },
 };
 
@@ -61,7 +64,7 @@ export const scaleIn: Variants = {
   show: {
     opacity: 1,
     scale: 1,
-    transition: { duration: 0.55, ease },
+    transition: { duration: REVEAL, ease },
   },
 };
 
@@ -77,7 +80,7 @@ export const scaleInMobile: Variants = {
 // ── Slide from left (with mobile optimization) ──
 export const slideLeft: Variants = {
   hidden: { opacity: 0, x: -40 },
-  show: { opacity: 1, x: 0, transition: { duration: 0.6, ease } },
+  show: { opacity: 1, x: 0, transition: { duration: REVEAL, ease } },
 };
 
 export const slideLeftMobile: Variants = {
@@ -88,7 +91,7 @@ export const slideLeftMobile: Variants = {
 // ── Slide from right (with mobile optimization) ──
 export const slideRight: Variants = {
   hidden: { opacity: 0, x: 40 },
-  show: { opacity: 1, x: 0, transition: { duration: 0.6, ease } },
+  show: { opacity: 1, x: 0, transition: { duration: REVEAL, ease } },
 };
 
 export const slideRightMobile: Variants = {

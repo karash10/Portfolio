@@ -1,7 +1,13 @@
 import { Fraunces, JetBrains_Mono, Space_Grotesk } from "next/font/google";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import ThemeProvider from "@/components/ThemeProvider";
+import MotionProvider from "@/components/MotionProvider";
+import CosmicBackground from "@/components/CosmicBackground";
+import FloatingSpaceObjects from "@/components/FloatingSpaceObjects";
+import ScrollProgress from "@/components/ScrollProgress";
+import Header from "@/components/Headers";
+import Footer from "@/components/Footer";
 
 const sans = Space_Grotesk({
   subsets: ["latin"],
@@ -25,6 +31,7 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://karash.me"),
   title: "K Harshit",
   description:
     "Computer Science undergrad at PES University focused on building secure intelligent systems at the intersection of backend engineering, AI, and cybersecurity.",
@@ -56,6 +63,19 @@ export const metadata: Metadata = {
   robots: "index, follow",
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5, // never block pinch-zoom
+  viewportFit: "cover",
+  colorScheme: "dark light",
+  // Browser chrome color follows the OS preference until the page theme loads
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
+  ],
+};
+
 /* Anti-FOUC script — runs before first paint to set .dark class */
 const themeScript = `
 (function() {
@@ -77,19 +97,30 @@ const themeScript = `
 })();
 `;
 
+/*
+  The site chrome (starfield, floating objects, scroll bar, header, footer)
+  lives here, not in each page. Layouts persist across navigations, so these
+  stay mounted — the starfield doesn't re-randomize on every route change and
+  view transitions can animate only the page content between them.
+*/
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`dark ${sans.variable} ${serif.variable} ${mono.variable} scroll-smooth`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <meta name="color-scheme" content="dark light" />
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover" />
       </head>
       <body className="antialiased">
         <a href="#main-content" className="skip-link">Skip to content</a>
-        <ThemeProvider>
-          {children}
-        </ThemeProvider>
+        <MotionProvider>
+          <ThemeProvider>
+            <CosmicBackground />
+            <FloatingSpaceObjects />
+            <ScrollProgress />
+            <Header />
+            {children}
+            <Footer />
+          </ThemeProvider>
+        </MotionProvider>
       </body>
     </html>
   );

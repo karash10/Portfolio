@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
-import CosmicBackground from "@/components/CosmicBackground";
-import FloatingSpaceObjects from "@/components/FloatingSpaceObjects";
-import ScrollProgress from "@/components/ScrollProgress";
-import Header from "@/components/Headers";
+import DirectionalTransition from "@/components/DirectionalTransition";
 import Projects from "@/components/Projects";
-import Footer from "@/components/Footer";
+import { getProjects } from "@/lib/projects";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -12,18 +9,13 @@ export const metadata: Metadata = {
 };
 
 export default function ProjectsPage() {
+  const projects = getProjects();
+
   return (
-    <>
-      <CosmicBackground />
-      <FloatingSpaceObjects />
-      <ScrollProgress />
-      <Header />
-
+    <DirectionalTransition>
       <main id="main-content" className="relative z-10 pt-16 sm:pt-20">
-        <Projects />
+        <Projects projects={projects} />
       </main>
-
-      <Footer />
-    </>
+    </DirectionalTransition>
   );
 }

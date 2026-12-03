@@ -29,6 +29,21 @@ export const education = [
 
 export const experience = [
   {
+    title: "AI Engineering Intern",
+    org: "Quest Global",
+    location: "Bengaluru, India",
+    period: "Jun 2026 - Present",
+    paperLink: "",
+    bullets: [
+      "Worked on Cortex, an enterprise RAG and workflow platform built on a plugin architecture in FastAPI and LangGraph. LLMs, vector stores, loaders, auth and chat are all swappable plugins, so one codebase serves several customer deployments with different models and data stores.",
+      "Built the SOP Migrator, which moves content from legacy SOP Word documents into a standard template. It runs fully offline with fuzzy section matching, copies text verbatim, flags anything it is unsure about and writes an audit report for every document.",
+      "Built an automation that merges SIL calculation and SRS reports into a draft Word verification report with Target vs Achieved verdicts. Safety values are transferred exactly as written and conflicting fields are left for a reviewer.",
+      "Built the eProcedure Converter, which turns assembly procedure PDFs into structured procedure XML with tables and figures, rewrites each step in Simplified Technical English, and ships with a queued web app where users upload, review and edit the output.",
+      "Developed full-stack tools in Next.js, React and FastAPI: chat and document workspaces, a text and image translation service with swappable model providers, and a competency and training portal with Microsoft Entra ID sign-in and role-based access.",
+    ],
+    tags: ["FastAPI", "LangGraph", "RAG", "Next.js", "Python"],
+  },
+  {
     title: "Backend Engineering Intern",
     org: "Prepairo",
     location: "Remote",

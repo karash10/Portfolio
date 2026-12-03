@@ -43,9 +43,12 @@ function StarsCanvas() {
   const { theme } = useTheme();
   const themeRef = useRef(theme);
   const isDesktop = useMediaQuery("(min-width: 768px)", true);
+  // Set by the draw effect; lets a theme change repaint when the loop is off
+  const repaintRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     themeRef.current = theme;
+    repaintRef.current?.();
   }, [theme]);
 
   useEffect(() => {
@@ -58,18 +61,18 @@ function StarsCanvas() {
 
     let animId: number;
     let stars: Star[] = [];
-    let prevWidth = 0;
-    let prevHeight = 0;
+    let width = 0;
+    let height = 0;
 
-    /* Density: how many stars per pixel of area */
+    /* Density: how many stars per pixel of viewport area */
     const DENSITY = 1 / 3500;
-    const MAX_STARS = 1200;
+    const MAX_STARS = 900;
 
-    function makeStar(xMax: number, yMin: number, yMax: number): Star {
+    function makeStar(w: number, h: number): Star {
       const r = Math.random();
       return {
-        x: Math.random() * xMax,
-        y: yMin + Math.random() * (yMax - yMin),
+        x: Math.random() * w,
+        y: Math.random() * h,
         r: r < 0.85 ? 0.4 + Math.random() * 0.6 : 1 + Math.random() * 1.2,
         baseAlpha: 0.25 + Math.random() * 0.65,
         twinkleSpeed: 0.3 + Math.random() * 1.8,
@@ -78,53 +81,37 @@ function StarsCanvas() {
       };
     }
 
+    /*
+      The canvas is position:fixed, so it only ever needs to cover the
+      viewport (not the whole scrollable page). Sizing it to the page height
+      stretched the stars and could exceed browser canvas limits. We also
+      scale by devicePixelRatio so stars stay sharp on high-DPI screens.
+    */
     function resize() {
-      const newW = window.innerWidth;
-      const newH = document.documentElement.scrollHeight;
-      canvas!.width = newW;
-      canvas!.height = newH;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
 
-      if (prevWidth === 0 || prevHeight === 0) {
-        // First render — generate all stars from scratch
-        const count = Math.min(Math.floor(newW * newH * DENSITY), MAX_STARS);
-        stars = [];
-        for (let i = 0; i < count; i++) {
-          stars.push(makeStar(newW, 0, newH));
-        }
-      } else {
-        // Width changed — redistribute x positions proportionally
-        if (newW !== prevWidth) {
-          const scale = newW / prevWidth;
-          for (const s of stars) {
-            s.x *= scale;
-          }
-        }
+      canvas!.width = Math.floor(width * dpr);
+      canvas!.height = Math.floor(height * dpr);
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        // Height increased — keep existing stars, add new ones for the extended area
-        if (newH > prevHeight) {
-          const targetTotal = Math.min(Math.floor(newW * newH * DENSITY), MAX_STARS);
-          const newCount = Math.max(0, targetTotal - stars.length);
-          for (let i = 0; i < newCount; i++) {
-            stars.push(makeStar(newW, prevHeight, newH));
-          }
-        }
-
-        // Height decreased — remove stars that are now below the visible area
-        if (newH < prevHeight) {
-          stars = stars.filter((s) => s.y <= newH);
-        }
+      const count = Math.min(Math.floor(width * height * DENSITY), MAX_STARS);
+      stars = [];
+      for (let i = 0; i < count; i++) {
+        stars.push(makeStar(width, height));
       }
-
-      prevWidth = newW;
-      prevHeight = newH;
     }
+
+    /* Reduced motion: paint one still frame instead of a twinkling loop */
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     /* ── Throttle to ~30fps & pause when tab is hidden ── */
     const FRAME_INTERVAL = 1000 / 30; // ~33.3ms
     let lastDrawTime = 0;
 
-    function draw(time: number) {
-      animId = requestAnimationFrame(draw);
+    function loop(time: number) {
+      animId = requestAnimationFrame(loop);
 
       // Skip if tab is hidden
       if (document.hidden) return;
@@ -134,7 +121,11 @@ function StarsCanvas() {
       if (delta < FRAME_INTERVAL) return;
       lastDrawTime = time - (delta % FRAME_INTERVAL);
 
-      ctx!.clearRect(0, 0, canvas!.width, canvas!.height);
+      paint(time);
+    }
+
+    function paint(time: number) {
+      ctx!.clearRect(0, 0, width, height);
       const t = time * 0.001;
       const isLight = themeRef.current === "light";
       const colors = isLight ? STAR_COLORS_LIGHT : STAR_COLORS;
@@ -160,28 +151,28 @@ function StarsCanvas() {
     }
 
     resize();
-    animId = requestAnimationFrame(draw);
+    if (reduceMotion) {
+      paint(0);
+      repaintRef.current = () => paint(0);
+    } else {
+      animId = requestAnimationFrame(loop);
+    }
 
     let resizeTimer: ReturnType<typeof setTimeout>;
     const onResize = () => {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(resize, 200);
+      resizeTimer = setTimeout(() => {
+        resize();
+        if (reduceMotion) paint(0);
+      }, 200);
     };
     window.addEventListener("resize", onResize);
-
-    const observer = new ResizeObserver(() => {
-      const newH = document.documentElement.scrollHeight;
-      if (canvas && Math.abs(canvas.height - newH) > 50) {
-        resize();
-      }
-    });
-    observer.observe(document.body);
 
     return () => {
       cancelAnimationFrame(animId);
       clearTimeout(resizeTimer);
+      repaintRef.current = null;
       window.removeEventListener("resize", onResize);
-      observer.disconnect();
     };
   }, [isDesktop]);
 

@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { personal } from "@/data/portfolio";
 import { SectionReveal, Reveal, stagger } from "./Motion";
-import Link from "next/link";
+import TransitionLink from "./TransitionLink";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 // Lazy-load the 3D scene so it doesn't block SSR or first paint
@@ -42,7 +42,7 @@ export default function Hero() {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--good)] opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--good)]" />
                 </span>
-                <span className="kbd text-[0.72rem] text-[var(--muted)]">Available for opportunities</span>
+                <span className="kbd text-[0.72rem] text-[var(--muted)]">Open for Opportunities</span>
               </div>
             </Reveal>
 
@@ -50,39 +50,36 @@ export default function Hero() {
               <>
                 I build{" "}
                 <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(to right, var(--gradient-start), var(--gradient-mid), var(--gradient-end))" }}>
-                  secure
+                  secure AI
                 </span>
                 <br />
-                <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(to right, var(--gradient-mid), var(--gradient-end), var(--gradient-start))" }}>
-                  intelligent
-                </span>{" "}
-                systems.
+                backends.
               </>
             </Reveal>
 
             <Reveal as="p" className="mt-6 max-w-xl mx-auto text-lg sm:text-xl text-[var(--muted)] leading-relaxed" style={{ filter: "drop-shadow(var(--hero-subtitle-shadow))" }}>
               <>
                 <span className="text-[var(--text-strong)] font-semibold">{personal.name}</span> &mdash; {personal.role}.
-                Building at the intersection of backend engineering and AI security with scalable async APIs,
-                RAG pipelines, and prompt injection defense.
+                Building at the intersection of backend engineering and AI security with scalable async APIs
+                and RAG pipelines plus prompt injection defense.
               </>
             </Reveal>
 
             <Reveal>
               <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-                <Link href="/projects" className="btn btn-primary shine w-full sm:w-auto">
-                  View my work
+                <TransitionLink href="/projects" transitionType="nav-forward" className="btn btn-primary shine w-full sm:w-auto">
+                  View My Work
                   <span aria-hidden="true">&rarr;</span>
-                </Link>
-                <Link href="/skills" className="btn btn-primary shine w-full sm:w-auto">
+                </TransitionLink>
+                <TransitionLink href="/skills" transitionType="nav-forward" className="btn btn-secondary w-full sm:w-auto">
                   View Skills
                   <span aria-hidden="true">&rarr;</span>
-                </Link>
+                </TransitionLink>
                 <a
                   href={personal.resumeLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn btn-primary shine w-full sm:w-auto"
+                  className="btn btn-secondary w-full sm:w-auto"
                 >
                   View Resume
                   <span aria-hidden="true">&#8599;</span>

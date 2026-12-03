@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { personal } from "@/data/portfolio";
 import { useTheme } from "./ThemeProvider";
+import TransitionLink from "./TransitionLink";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -14,8 +15,9 @@ function ThemeToggle() {
 
   return (
     <button
+      type="button"
       onClick={toggleTheme}
-      className="relative flex items-center justify-center w-9 h-9 rounded-full transition-colors hover:bg-[var(--surface-1)]"
+      className="relative flex items-center justify-center w-11 h-11 rounded-full transition-colors hover:bg-[var(--surface-1)]"
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >
       <AnimatePresence mode="wait" initial={false}>
@@ -29,6 +31,7 @@ function ThemeToggle() {
             strokeWidth={2}
             strokeLinecap="round"
             strokeLinejoin="round"
+            aria-hidden="true"
             initial={{ rotate: -90, scale: 0, opacity: 0 }}
             animate={{ rotate: 0, scale: 1, opacity: 1 }}
             exit={{ rotate: 90, scale: 0, opacity: 0 }}
@@ -46,6 +49,7 @@ function ThemeToggle() {
             strokeWidth={2}
             strokeLinecap="round"
             strokeLinejoin="round"
+            aria-hidden="true"
             initial={{ rotate: 90, scale: 0, opacity: 0 }}
             animate={{ rotate: 0, scale: 1, opacity: 1 }}
             exit={{ rotate: -90, scale: 0, opacity: 0 }}
@@ -67,9 +71,58 @@ function ThemeToggle() {
   );
 }
 
+/* ──── Nav model (module scope so it is a stable reference) ──── */
+interface NavLinkItem {
+  label: string;
+  href: string;
+  /** Present for in-page anchors on the home page */
+  sectionId?: string;
+}
+
+const NAV_LINKS: NavLinkItem[] = [
+  { label: "Projects", href: "/projects" },
+  { label: "Skills", href: "/skills" },
+  { label: "Experience", href: "/#experience", sectionId: "experience" },
+  { label: "Contact", href: "/#contact", sectionId: "contact" },
+];
+
+const SECTION_IDS = NAV_LINKS.map((l) => l.sectionId).filter((id): id is string => Boolean(id));
+
+/* Page links get a cross-fade view transition; hash links just scroll */
+function NavAnchor({
+  link,
+  className,
+  onClick,
+  children,
+}: {
+  link: NavLinkItem;
+  className: string;
+  onClick?: () => void;
+  children: React.ReactNode;
+}) {
+  if (link.sectionId) {
+    return (
+      <Link href={link.href} className={className} onClick={onClick}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <TransitionLink href={link.href} transitionType="nav-lateral" className={className} onClick={onClick}>
+      {children}
+    </TransitionLink>
+  );
+}
+
 /* ──── Active section tracking hook ──── */
-function useActiveSection(sectionIds: string[]) {
-  const [activeId, setActiveId] = useState<string>("");
+/*
+  The header lives in the root layout and survives navigations, so we
+  re-observe whenever the route changes (the sections on each page are
+  different elements). The active id is stored with the route it was
+  measured on, so a stale value from the previous page is never shown.
+*/
+function useActiveSection(sectionIds: string[], routeKey: string) {
+  const [active, setActive] = useState({ route: "", id: "" });
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -79,11 +132,7 @@ function useActiveSection(sectionIds: string[]) {
           .filter((e) => e.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
 
-        if (visible.length > 0) {
-          setActiveId(visible[0].target.id);
-        } else {
-          setActiveId("");
-        }
+        setActive({ route: routeKey, id: visible.length > 0 ? visible[0].target.id : "" });
       },
       { rootMargin: "-20% 0px -60% 0px", threshold: [0, 0.25, 0.5] }
     );
@@ -94,31 +143,20 @@ function useActiveSection(sectionIds: string[]) {
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [sectionIds]);
+  }, [sectionIds, routeKey]);
 
-  return activeId;
+  return active.route === routeKey ? active.id : "";
 }
 
 export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
-  const navLinks = [
-    { label: "Projects", href: "/projects" },
-    { label: "Skills", href: "/skills" },
-    { label: "Experience", href: "/#experience", sectionId: "experience" },
-    { label: "Contact", href: "/#contact", sectionId: "contact" },
-  ];
-
-  const sectionIds = navLinks
-    .map((l) => l.sectionId)
-    .filter((id): id is string => Boolean(id));
-  const activeSection = useActiveSection(sectionIds);
+  const activeSection = useActiveSection(SECTION_IDS, pathname);
 
   const isLinkActive = useCallback(
-    (link: { href: string; sectionId?: string }) => {
+    (link: NavLinkItem) => {
       if (activeSection) {
         if (link.sectionId) {
           return activeSection === link.sectionId;
@@ -140,11 +178,8 @@ export default function Header() {
     [activeSection, pathname]
   );
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const ariaCurrent = (link: NavLinkItem) =>
+    isLinkActive(link) ? (link.sectionId ? ("location" as const) : ("page" as const)) : undefined;
 
   // Close mobile menu on Escape key
   useEffect(() => {
@@ -195,44 +230,45 @@ export default function Header() {
   }, []);
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50">
+    // The view-transition name pins the header above sliding page content
+    <header className="fixed top-0 left-0 right-0 z-50" style={{ viewTransitionName: "site-header" }}>
       <motion.div
-        className={`border-b transition-colors duration-300 ${
-          scrolled
-            ? "glass border-[var(--stroke)]"
-            : "bg-transparent border-transparent"
-        }`}
+        className="border-b border-[var(--stroke)] bg-[var(--bg-0)]"
         initial={{ y: -80 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       >
-        <nav className="site-container">
+        <nav className="site-container" aria-label="Primary">
           <div className="flex justify-between items-center h-16">
             <div className="flex-shrink-0">
-              <Link href="/" className="flex items-center gap-3 text-[var(--text-strong)] font-semibold tracking-tight leading-none">
-                <span className="section-title text-lg sm:text-2xl">K Harshit</span>
+              <TransitionLink
+                href="/"
+                transitionType="nav-lateral"
+                className="flex items-center gap-3 text-[var(--text-strong)] font-semibold tracking-tight leading-none"
+              >
+                <span className="section-title text-lg sm:text-2xl" translate="no">K Harshit</span>
                 <span className="hidden sm:inline-flex items-center gap-2 px-3 py-1 pill kbd text-[0.7rem]">
-                  <span className="relative flex h-1.5 w-1.5">
+                  <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--good)] opacity-75" />
                     <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[var(--good)]" />
                   </span>
-                  Open to work
+                  Open for Opportunities
                 </span>
-              </Link>
+              </TransitionLink>
             </div>
 
             <div className="hidden sm:ml-6 sm:flex sm:items-center sm:gap-1">
-              {navLinks.map((link) => (
-                <Link
+              {NAV_LINKS.map((link) => (
+                <NavAnchor
                   key={link.href}
-                  href={link.href}
+                  link={link}
                   className={`relative px-3 py-2 rounded-full text-sm font-medium transition-colors ${
                     isLinkActive(link)
                       ? "text-[var(--text-strong)]"
                       : "text-[var(--muted)] hover:text-[var(--text-strong)] hover:bg-[var(--surface-0)]"
                   }`}
                 >
-                  {link.label}
+                  <span aria-current={ariaCurrent(link)}>{link.label}</span>
                   {isLinkActive(link) && (
                     <motion.span
                       layoutId="nav-indicator"
@@ -240,23 +276,23 @@ export default function Header() {
                       transition={{ type: "spring", stiffness: 400, damping: 30 }}
                     />
                   )}
-                </Link>
+                </NavAnchor>
               ))}
             </div>
 
             <div className="hidden sm:flex items-center gap-3">
               <ThemeToggle />
               <a href={personal.calLink} target="_blank" rel="noopener noreferrer" className="btn btn-primary shine text-sm px-4 py-2">
-                Let&apos;s talk
+                Let&rsquo;s Talk
                 <span aria-hidden="true">&rarr;</span>
               </a>
             </div>
 
-            <div className="sm:hidden flex items-center gap-2">
+            <div className="sm:hidden flex items-center gap-1">
               <ThemeToggle />
               <button
                 type="button"
-                className="inline-flex items-center justify-center p-2 rounded-full text-[var(--muted)] hover:text-[var(--text-strong)] hover:bg-[var(--surface-0)]"
+                className="inline-flex items-center justify-center w-11 h-11 rounded-full text-[var(--muted)] hover:text-[var(--text-strong)] hover:bg-[var(--surface-0)]"
                 aria-controls="mobile-menu"
                 aria-expanded={isMobileMenuOpen}
                 onClick={toggleMobileMenu}
@@ -294,20 +330,17 @@ export default function Header() {
             ref={mobileMenuRef}
             className="sm:hidden"
             id="mobile-menu"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Navigation menu"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25 }}
           >
             <div className="site-container py-3">
-              <div className="glass rounded-2xl p-3">
-                {navLinks.map((link) => (
-                  <Link
+              <div className="glass rounded-2xl p-3" style={{ overscrollBehavior: "contain" }}>
+                {NAV_LINKS.map((link) => (
+                  <NavAnchor
                     key={link.href}
-                    href={link.href}
+                    link={link}
                     onClick={closeMobileMenu}
                     className={`block px-4 py-3 rounded-xl text-base font-medium transition-colors ${
                       isLinkActive(link)
@@ -315,13 +348,13 @@ export default function Header() {
                         : "text-[var(--muted)] hover:text-[var(--text-strong)] hover:bg-[var(--surface-0)]"
                     }`}
                   >
-                    {link.label}
-                  </Link>
+                    <span aria-current={ariaCurrent(link)}>{link.label}</span>
+                  </NavAnchor>
                 ))}
 
                 <div className="pt-3">
                   <a href={personal.calLink} target="_blank" rel="noopener noreferrer" onClick={closeMobileMenu} className="btn btn-primary w-full shine">
-                    Let&apos;s talk
+                    Let&rsquo;s Talk
                     <span aria-hidden="true">&rarr;</span>
                   </a>
                 </div>

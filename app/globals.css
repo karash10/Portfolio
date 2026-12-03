@@ -16,7 +16,7 @@ html.dark,
   --text-strong: #ffffff;
   --muted: rgba(148, 163, 184, 0.92);
   --muted-2: rgba(148, 163, 184, 0.72);
-  --muted-3: rgba(148, 163, 184, 0.60);
+  --muted-3: rgba(148, 163, 184, 0.76);
   --accent: #22D3EE;
   --accent-2: #A78BFA;
   --good: #34D399;
@@ -25,6 +25,8 @@ html.dark,
   --card-hover-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(34, 211, 238, 0.16);
   --card-hover-border: rgba(34, 211, 238, 0.25);
   --card-glow: rgba(34, 211, 238, 0.12);
+  --spot-glow: rgba(34, 211, 238, 0.13);
+  --spot-rim: rgba(34, 211, 238, 0.65);
   --card-glow-from: rgba(34, 211, 238, 0.10);
   --card-glow-to: rgba(167, 139, 250, 0.05);
 
@@ -90,7 +92,7 @@ html:not(.dark),
   --text-strong: #0f172a;
   --muted: rgba(71, 85, 105, 0.85);
   --muted-2: rgba(100, 116, 139, 0.72);
-  --muted-3: rgba(100, 116, 139, 0.55);
+  --muted-3: rgba(71, 85, 105, 0.78);
   --accent: #0891b2;
   --accent-2: #7c3aed;
   --good: #059669;
@@ -99,6 +101,8 @@ html:not(.dark),
   --card-hover-shadow: 0 18px 50px rgba(15, 23, 42, 0.10), 0 0 0 1px rgba(8, 145, 178, 0.18);
   --card-hover-border: rgba(8, 145, 178, 0.30);
   --card-glow: rgba(8, 145, 178, 0.08);
+  --spot-glow: rgba(8, 145, 178, 0.10);
+  --spot-rim: rgba(8, 145, 178, 0.60);
   --card-glow-from: rgba(8, 145, 178, 0.08);
   --card-glow-to: rgba(124, 58, 237, 0.04);
 
@@ -150,6 +154,13 @@ html:not(.dark),
   color-scheme: light;
 }
 
+/* ───────────── Motion tokens: one easing, two UI durations ───────────── */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 200ms; /* hover, press, small state changes */
+  --dur-slow: 500ms; /* reveals, theme-level changes */
+}
+
 /* ───────────── Smooth theme transition (optimized for performance) ───────────── */
 /* Only transition critical elements instead of everything (*) */
 html.theme-transition,
@@ -188,16 +199,27 @@ body {
   background: var(--selection-bg);
 }
 
-/* ───────────── GPU Acceleration Hints ───────────── */
-/* Force GPU compositing for animated elements to improve performance */
-.glass,
-.card,
-.card-hover,
-[class*="btn"] {
-  will-change: transform;
-  transform: translateZ(0);
+/* ───────────── Touch & interaction defaults ───────────── */
+/* No double-tap-zoom delay on controls; tap highlight is intentionally off
+   because buttons and links have their own hover/active styles. */
+a,
+button,
+[role="button"],
+input,
+textarea,
+select {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
+/* Balanced headings avoid one-word last lines */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* ───────────── Animation hints ───────────── */
 /* Only hint will-change for elements that will animate (respects reduced motion) */
 @media (prefers-reduced-motion: no-preference) {
   [data-animate],
@@ -227,6 +249,16 @@ body {
   .glass,
   .glass-strong {
     backdrop-filter: none !important;
+  }
+
+  /* With the blur off, the glass fill is nearly transparent, so page text
+     shows through anything that overlays content. Make the header bar and
+     the open menu (near-)opaque on phones. */
+  header .glass {
+    background: color-mix(in srgb, var(--bg-0) 92%, transparent);
+  }
+  #mobile-menu .glass {
+    background: var(--bg-1);
   }
 
   .shine::after {
@@ -274,7 +306,7 @@ body {
 /* Hover effect for cards */
 .card-hover {
   position: relative;
-  transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, background-color 0.35s ease;
+  transition: transform var(--dur-slow) var(--ease-out), border-color var(--dur-fast) ease, box-shadow var(--dur-slow) var(--ease-out), background-color var(--dur-fast) ease;
   border: 1px solid var(--stroke);
 }
 .card-hover:hover {
@@ -353,8 +385,7 @@ section[id] {
   border-radius: 999px;
   font-weight: 650;
   line-height: 1;
-  transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
-  will-change: transform;
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) ease, border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
 }
 
 .btn:active {
@@ -485,86 +516,184 @@ button:focus-visible,
 }
 
 /* ───────────── Floating space objects keyframes ───────────── */
+/*
+  These animate `transform` only (compositor-friendly). The elements are
+  pinned to top:0; left:0 and moved with translate3d using viewport units.
+*/
 @keyframes rocketDrift {
   0% {
-    top: 95vh;
-    left: -5%;
-    transform: rotate(0deg);
+    transform: translate3d(-5vw, 95vh, 0) rotate(0deg);
   }
   25% {
-    top: 60vh;
-    left: 30%;
-    transform: rotate(3deg);
+    transform: translate3d(30vw, 60vh, 0) rotate(3deg);
   }
   50% {
-    top: 30vh;
-    left: 65%;
-    transform: rotate(-2deg);
+    transform: translate3d(65vw, 30vh, 0) rotate(-2deg);
   }
   75% {
-    top: 10vh;
-    left: 85%;
-    transform: rotate(4deg);
+    transform: translate3d(85vw, 10vh, 0) rotate(4deg);
   }
   100% {
-    top: -8vh;
-    left: 105%;
-    transform: rotate(0deg);
+    transform: translate3d(105vw, -8vh, 0) rotate(0deg);
   }
 }
 
 @keyframes stationDrift {
   0% {
-    top: 40vh;
-    left: 105%;
-    transform: rotate(0deg);
+    transform: translate3d(105vw, 40vh, 0) rotate(0deg);
   }
   20% {
-    top: 35vh;
-    left: 75%;
-    transform: rotate(-3deg);
+    transform: translate3d(75vw, 35vh, 0) rotate(-3deg);
   }
   50% {
-    top: 50vh;
-    left: 40%;
-    transform: rotate(2deg);
+    transform: translate3d(40vw, 50vh, 0) rotate(2deg);
   }
   80% {
-    top: 45vh;
-    left: 10%;
-    transform: rotate(-2deg);
+    transform: translate3d(10vw, 45vh, 0) rotate(-2deg);
   }
   100% {
-    top: 42vh;
-    left: -8%;
-    transform: rotate(0deg);
+    transform: translate3d(-8vw, 42vh, 0) rotate(0deg);
   }
 }
 
 @keyframes satelliteDrift {
   0% {
-    top: -5vh;
-    left: 90%;
-    transform: rotate(20deg);
+    transform: translate3d(90vw, -5vh, 0) rotate(20deg);
   }
   30% {
-    top: 25vh;
-    left: 60%;
-    transform: rotate(30deg);
+    transform: translate3d(60vw, 25vh, 0) rotate(30deg);
   }
   60% {
-    top: 55vh;
-    left: 25%;
-    transform: rotate(15deg);
+    transform: translate3d(25vw, 55vh, 0) rotate(15deg);
   }
   85% {
-    top: 80vh;
-    left: 5%;
-    transform: rotate(25deg);
+    transform: translate3d(5vw, 80vh, 0) rotate(25deg);
   }
   100% {
-    top: 105vh;
-    left: -5%;
-    transform: rotate(20deg);
+    transform: translate3d(-5vw, 105vh, 0) rotate(20deg);
+  }
+}
+
+/* The drifting objects are pure decoration: hide them for reduced-motion
+   users instead of freezing them at a random frame. */
+@media (prefers-reduced-motion: reduce) {
+  .space-object {
+    display: none;
+  }
+}
+
+/* ───────────── Spotlight card rim light ───────────── */
+/* Turns the cursor-follow gradient into a 1px ring: the gradient fills the
+   box, and the mask cuts out everything except the 1px padding edge. */
+.spot-rim {
+  padding: 1px;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+/* ───────────── View transitions ───────────── */
+/* React's <ViewTransition> (see components/DirectionalTransition.tsx and
+   SharedMorph.tsx) names elements; these rules decide how they animate. */
+
+:root {
+  --duration-exit: 150ms;
+  --duration-enter: 210ms;
+  --duration-move: 400ms;
+}
+
+@keyframes vt-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes vt-slide {
+  from { translate: var(--slide-offset); }
+  to { translate: 0; }
+}
+
+/* Live root: the persistent chrome (header, starfield, footer) never
+   cross-fades or freezes behind a stale snapshot, so hover keeps working. */
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* Let clicks through while a transition is still settling */
+::view-transition {
+  pointer-events: none;
+}
+
+/* Sibling pages: plain cross-fade */
+::view-transition-old(.vt-fade-out) {
+  animation: var(--duration-exit) ease-in vt-fade reverse;
+}
+::view-transition-new(.vt-fade-in) {
+  animation: var(--duration-enter) ease-out var(--duration-exit) both vt-fade;
+}
+
+/* Going deeper: old page slides left, new page arrives from the right */
+::view-transition-old(.nav-forward) {
+  --slide-offset: -40px;
+  animation:
+    var(--duration-exit) ease-in both vt-fade reverse,
+    var(--duration-move) ease-in-out both vt-slide reverse;
+}
+::view-transition-new(.nav-forward) {
+  --slide-offset: 40px;
+  animation:
+    var(--duration-enter) ease-out var(--duration-exit) both vt-fade,
+    var(--duration-move) ease-in-out both vt-slide;
+}
+
+/* Coming back: the mirror image */
+::view-transition-old(.nav-back) {
+  --slide-offset: 40px;
+  animation:
+    var(--duration-exit) ease-in both vt-fade reverse,
+    var(--duration-move) ease-in-out both vt-slide reverse;
+}
+::view-transition-new(.nav-back) {
+  --slide-offset: -40px;
+  animation:
+    var(--duration-enter) ease-out var(--duration-exit) both vt-fade,
+    var(--duration-move) ease-in-out both vt-slide;
+}
+
+/* Project card <-> detail panel morph (no blur: cheaper on phones) */
+::view-transition-group(.vt-morph) {
+  animation-duration: var(--duration-move);
+  animation-timing-function: var(--ease-out);
+}
+
+/* Fixed chrome stays put (and above the sliding pages) during transitions */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+/* The header uses backdrop-filter, so skip the old snapshot to avoid a flash */
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+::view-transition-group(scroll-progress) {
+  animation: none;
+  z-index: 101;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }

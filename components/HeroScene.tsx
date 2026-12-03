@@ -343,6 +343,7 @@ export default function HeroScene() {
   const { theme } = useTheme();
   const isLight = theme === "light";
   const isDesktop = useMediaQuery("(min-width: 640px)", false);
+  const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)", false);
   const containerRef = useRef<HTMLDivElement>(null);
   const isVisible = useHeroVisible(containerRef);
 
@@ -360,7 +361,8 @@ export default function HeroScene() {
         dpr={[1, 1.5]}
         gl={{ antialias: true, alpha: true }}
         style={{ pointerEvents: "none" }}
-        frameloop={isVisible ? "always" : "never"}
+        // Reduced motion: render a still frame ("demand") instead of orbiting
+        frameloop={!isVisible ? "never" : reduceMotion ? "demand" : "always"}
       >
         <SolarSystem isLight={isLight} />
       </Canvas>

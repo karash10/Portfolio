@@ -1,5 +1,14 @@
 import { Resend } from "resend";
 import { NextRequest, NextResponse } from "next/server";
+import { getClientIp, rateLimit } from "@/lib/rateLimit";
+
+// Max 5 messages per address per 10 minutes
+const CONTACT_LIMIT = 5;
+const CONTACT_WINDOW_MS = 10 * 60 * 1000;
+
+const MAX_NAME_LENGTH = 100;
+const MAX_EMAIL_LENGTH = 254;
+const MAX_MESSAGE_LENGTH = 5000;
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -19,6 +28,14 @@ function normalizeText(value: unknown): string {
 
 export async function POST(request: NextRequest) {
   try {
+    const limit = rateLimit(`contact:${getClientIp(request)}`, CONTACT_LIMIT, CONTACT_WINDOW_MS);
+    if (!limit.ok) {
+      return NextResponse.json(
+        { error: "Too many messages. Please try again in a few minutes." },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfter) } }
+      );
+    }
+
     const body = await request.json();
     const name = normalizeText(body?.name);
     const email = normalizeText(body?.email);
@@ -35,6 +52,18 @@ export async function POST(request: NextRequest) {
     if (!name || !email || !message) {
       return NextResponse.json(
         { error: "All fields are required" },
+        { status: 400 }
+      );
+    }
+
+    // Length caps keep oversized payloads out of the email
+    if (
+      name.length > MAX_NAME_LENGTH ||
+      email.length > MAX_EMAIL_LENGTH ||
+      message.length > MAX_MESSAGE_LENGTH
+    ) {
+      return NextResponse.json(
+        { error: `Name, email or message is too long (message max ${MAX_MESSAGE_LENGTH} characters).` },
         { status: 400 }
       );
     }
@@ -61,11 +90,12 @@ export async function POST(request: NextRequest) {
     const safeEmail = escapeHtml(email);
     const safeMessage = escapeHtml(message).replace(/\n/g, "<br>");
 
-    const data = await resend.emails.send({
+    const { error } = await resend.emails.send({
       from: "Portfolio Contact <onboarding@resend.dev>",
       to: "kappalaharshith@gmail.com",
       replyTo: email,
-      subject: `New Contact Form Submission from ${name}`,
+      // Strip line breaks so user input can never inject extra email headers
+      subject: `New Contact Form Submission from ${name.replace(/[\r\n]+/g, " ")}`,
       html: `
         <!DOCTYPE html>
         <html>
@@ -166,10 +196,16 @@ export async function POST(request: NextRequest) {
       `,
     });
 
-    return NextResponse.json(
-      { success: true, data },
-      { status: 200 }
-    );
+    // The Resend SDK returns { data, error } instead of throwing
+    if (error) {
+      console.error("Resend rejected the email:", error);
+      return NextResponse.json(
+        { error: "Failed to send message. Please try again later." },
+        { status: 502 }
+      );
+    }
+
+    return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
     console.error("Error sending email:", error);
     return NextResponse.json(

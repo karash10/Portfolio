@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { personal } from "@/data/portfolio";
 import { SectionReveal, Reveal, stagger, scaleIn } from "./Motion";
 import FloatingPlanets from "./FloatingPlanets";
+import SectionEyebrow from "./SectionEyebrow";
 
 export default function Footer() {
   const [formData, setFormData] = useState({
@@ -86,12 +87,13 @@ export default function Footer() {
       <FloatingPlanets section="footer" />
       <div className="site-container py-16 sm:py-20">
         <div className="max-w-2xl mx-auto text-center">
-          <Reveal as="h2" className="section-title text-3xl sm:text-4xl text-[var(--text-strong)]">
-            Get In Touch
+          <SectionEyebrow>Open Channel</SectionEyebrow>
+          <Reveal as="h2" className="mt-3 section-title text-3xl sm:text-4xl text-[var(--text-strong)]">
+            Get in Touch
           </Reveal>
 
           <Reveal as="p" className="mt-4 text-lg text-[var(--muted-2)]">
-            I&apos;m always open to discussing new projects, research opportunities,
+            I&rsquo;m always open to discussing new projects, research opportunities,
             or roles in LLM security and backend systems.
           </Reveal>
 
@@ -103,7 +105,7 @@ export default function Footer() {
                 rel="noopener noreferrer"
                 className="btn btn-primary shine"
               >
-                Let&apos;s talk
+                Let&rsquo;s Talk
                 <span aria-hidden="true">&rarr;</span>
               </a>
             </div>
@@ -112,7 +114,7 @@ export default function Footer() {
           {/* Contact Form */}
           <Reveal>
             <form onSubmit={handleSubmit} className="mt-8 max-w-lg mx-auto">
-              <div className="glass p-5 sm:p-8 rounded-2xl border border-[var(--stroke-1)]">
+              <div className="glass p-5 sm:p-8 rounded-2xl border border-[var(--stroke)]">
                 {/* Honeypot Field - Hidden from humans, catches bots */}
                 <input
                   type="text"
@@ -140,8 +142,9 @@ export default function Footer() {
                     value={formData.name}
                     onChange={handleChange}
                     required
-                    className="w-full px-4 py-3 rounded-lg bg-[var(--bg-1)] border border-[var(--stroke-1)] text-[var(--text-strong)] placeholder:text-[var(--muted-3)] focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-colors"
-                    placeholder="John Doe"
+                    className="w-full px-4 py-3 rounded-lg bg-[var(--bg-1)] border border-[var(--stroke)] text-[var(--text-strong)] placeholder:text-[var(--muted-3)] focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-colors"
+                    placeholder="Jane Doe…"
+                    autoComplete="name"
                     disabled={status === "loading"}
                   />
                 </div>
@@ -161,8 +164,11 @@ export default function Footer() {
                     value={formData.email}
                     onChange={handleChange}
                     required
-                    className="w-full px-4 py-3 rounded-lg bg-[var(--bg-1)] border border-[var(--stroke-1)] text-[var(--text-strong)] placeholder:text-[var(--muted-3)] focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-colors"
-                    placeholder="john@example.com"
+                    className="w-full px-4 py-3 rounded-lg bg-[var(--bg-1)] border border-[var(--stroke)] text-[var(--text-strong)] placeholder:text-[var(--muted-3)] focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-colors"
+                    placeholder="jane@example.com…"
+                    autoComplete="email"
+                    inputMode="email"
+                    spellCheck={false}
                     disabled={status === "loading"}
                   />
                 </div>
@@ -182,8 +188,9 @@ export default function Footer() {
                     onChange={handleChange}
                     required
                     rows={5}
-                    className="w-full px-4 py-3 rounded-lg bg-[var(--bg-1)] border border-[var(--stroke-1)] text-[var(--text-strong)] placeholder:text-[var(--muted-3)] focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-colors resize-none"
-                    placeholder="Your message here..."
+                    className="w-full px-4 py-3 rounded-lg bg-[var(--bg-1)] border border-[var(--stroke)] text-[var(--text-strong)] placeholder:text-[var(--muted-3)] focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-colors resize-none"
+                    placeholder="Tell me about your project or role…"
+                    autoComplete="off"
                     disabled={status === "loading"}
                   />
                   {/* Character Counter */}
@@ -215,6 +222,7 @@ export default function Footer() {
                         xmlns="http://www.w3.org/2000/svg"
                         fill="none"
                         viewBox="0 0 24 24"
+                        aria-hidden="true"
                       >
                         <circle
                           className="opacity-25"
@@ -230,7 +238,7 @@ export default function Footer() {
                           d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                         />
                       </svg>
-                      Sending...
+                      Sending…
                     </>
                   ) : (
                     <>
@@ -250,14 +258,14 @@ export default function Footer() {
 
                 {/* Success Message */}
                 {status === "success" && (
-                  <div className="mt-4 p-3 rounded-lg bg-[var(--good)] bg-opacity-10 border border-[var(--good)] text-[var(--good)] text-sm">
-                    Message sent successfully! I&apos;ll get back to you soon.
+                  <div role="status" aria-live="polite" className="mt-4 p-3 rounded-lg bg-[var(--good)]/10 border border-[var(--good)] text-[var(--good)] text-sm">
+                    Message sent successfully! I&rsquo;ll get back to you soon.
                   </div>
                 )}
 
                 {/* Error Message */}
                 {status === "error" && (
-                  <div className="mt-4 p-3 rounded-lg bg-red-500 bg-opacity-10 border border-red-500 text-red-500 text-sm">
+                  <div role="alert" className="mt-4 p-3 rounded-lg bg-red-500/10 border border-red-500 text-red-500 text-sm">
                     {errorMessage || "Failed to send message. Please try again."}
                   </div>
                 )}

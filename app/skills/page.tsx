@@ -1,10 +1,6 @@
 import type { Metadata } from "next";
-import CosmicBackground from "@/components/CosmicBackground";
-import FloatingSpaceObjects from "@/components/FloatingSpaceObjects";
-import ScrollProgress from "@/components/ScrollProgress";
-import Header from "@/components/Headers";
+import DirectionalTransition from "@/components/DirectionalTransition";
 import About from "@/components/About";
-import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: "Skills",
@@ -13,17 +9,10 @@ export const metadata: Metadata = {
 
 export default function SkillsPage() {
   return (
-    <>
-      <CosmicBackground />
-      <FloatingSpaceObjects />
-      <ScrollProgress />
-      <Header />
-
+    <DirectionalTransition>
       <main id="main-content" className="relative z-10 pt-16 sm:pt-20">
         <About />
       </main>
-
-      <Footer />
-    </>
+    </DirectionalTransition>
   );
 }
