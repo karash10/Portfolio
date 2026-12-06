@@ -16,9 +16,10 @@ const sans = Space_Grotesk({
   display: "swap",
 });
 
+// Fraunces is a variable font: omit `weight` so a single full-range query is used
+// (listing several weights makes the Google font loader build multiple queries and fail).
 const serif = Fraunces({
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
   variable: "--font-serif",
   display: "swap",
 });
