@@ -29,7 +29,7 @@ export const education = [
 
 export const experience = [
   {
-    title: "AI Engineering Intern",
+    title: "Software Engineering Intern",
     org: "Quest Global",
     location: "Bengaluru, India",
     period: "Jun 2026 - Present",

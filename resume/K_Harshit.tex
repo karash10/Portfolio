@@ -1,0 +1,202 @@
+%-------------------------
+% Resume in Latex
+% Build: pdflatex K_Harshit.tex  (needs "karash phot.jpeg" in this folder, or paste into Overleaf)
+%------------------------
+
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage[space]{grffile}
+\input{glyphtounicode}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.0in}
+
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+\titleformat{\section}{
+\vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+\pdfgentounicode=1
+
+\newcommand{\resumeItem}[1]{
+\item\small{{#1 \vspace{-2pt}}}
+}
+
+\newcommand{\resumeSubheading}[4]{
+\vspace{-2pt}\item
+\begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+\textbf{#1} & #2 \\
+\textit{\small#3} & \textit{\small #4} \\
+\end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+\item
+\begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+\small#1 & #2 \\
+\end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+\begin{document}
+
+%----------HEADING WITH PHOTO----------
+\noindent
+\begin{tabular*}{\textwidth}{l@{\extracolsep{\fill}}r}
+  \begin{tabular}[b]{@{}l@{}}
+    {\Huge \scshape \textbf{K Harshit}} \\ \vspace{6pt}
+    \footnotesize
+    +91-9845198405 $|$
+    \href{mailto:kappalaharshith@gmail.com}{\underline{kappalaharshith@gmail.com}} $|$
+    \href{https://github.com/karash10}{\underline{github.com/karash10}} $|$
+    \href{https://linkedin.com/in/k-harshit}{\underline{LinkedIn}} $|$
+    \href{https://karash.me}{\underline{karash.me}}
+    \vspace{4pt}
+  \end{tabular}
+  &
+  \begin{tabular}[b]{@{}r@{}}
+    \includegraphics[width=2.8cm, height=3.3cm, keepaspectratio]{"karash phot.jpeg"}
+  \end{tabular}
+\end{tabular*}
+\vspace{-4pt}
+
+%-----------SUMMARY-----------
+\section{Summary}
+\begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+        Computer Science undergrad at PES University with production experience building AI-powered backend systems, document intelligence pipelines, and a research specialization in LLM security. Experienced in building scalable async APIs, RAG pipelines, and multi-turn prompt injection defenses with human-review and audit trails. Published researcher at ICICC 2025.
+    }}
+\end{itemize}
+
+%-----------EDUCATION-----------
+\section{Education}
+\resumeSubHeadingListStart
+    \resumeSubheading
+        {PES University}{Karnataka, India}
+        {B.Tech in Computer Science and Engineering, CGPA: 8.54}{2023 -- 2027}
+\resumeSubHeadingListEnd
+
+%-----------EXPERIENCE-----------
+\section{Experience}
+\resumeSubHeadingListStart
+
+    \resumeSubheading
+        {Software Engineering Intern --- Quest Global}{May 2026 -- Jul 2026}
+        {Hybrid, Karnataka, India}{}
+        \resumeItemListStart
+            \resumeItem{Designed and deployed a template-aware document conversion system for an enterprise client, automating Word-to-Word and PDF-to-Word conversion while preserving document structure, formatting, and layout consistency.}
+            \resumeItem{Reduced manual document processing effort from 160+ hours/month to under 10 hours/month, improving operational efficiency by over 93\% through end-to-end workflow automation.}
+            \resumeItem{Built a production-grade Retrieval-Augmented Generation (RAG) chatbot optimized to run entirely on CPU using small language models (SLMs), enabling cost-effective deployment without GPU dependency.}
+            \resumeItem{Engineered a scalable concurrent inference architecture capable of serving multiple users simultaneously on a single 32 GB RAM machine and deployed the complete solution on Microsoft Azure for production use.}
+        \resumeItemListEnd
+
+    \resumeSubheading
+        {Backend Engineering Intern --- Prepairo}{Mar 2026 -- May 2026}
+        {Remote}{}
+        \resumeItemListStart
+            \resumeItem{Served as the primary backend intern on a production AI tutoring platform, contributing across the full stack: API design, AI pipeline integration, cloud deployment, and CI/CD.}
+            \resumeItem{Owned the RAG and LLM pipeline infrastructure: vector search, multi-provider LLM orchestration (Claude, OpenAI, Gemini), and AI-driven content generation pipelines.}
+            \resumeItem{Built and maintained the async REST API (FastAPI + PostgreSQL + SQLAlchemy) covering authentication, onboarding, curriculum browsing, progress tracking, and real-time voice tutoring via LiveKit and ElevenLabs.}
+            \resumeItem{Shipped production systems to the cloud with CI/CD via GitHub Actions, including a Firebase push notification pipeline (iOS APNs, rate-limiting, audit logging), background job scheduling, and multi-provider OAuth2 (Google, Apple, Microsoft).}
+        \resumeItemListEnd
+
+    \resumeSubheading
+        {Summer Research Intern --- CCNCS, PES University}{Jun 2025 -- Jul 2025}
+        {Karnataka, India}{}
+        \resumeItemListStart
+            \resumeItem{Researched multi-turn and cross-lingual prompt injection attacks on transformer-based LLMs, building multilingual classification pipelines using PyTorch and Hugging Face with sliding-window contextual memory so detection judges the whole conversation, not only the latest message.}
+            \resumeItem{Improved jailbreak detection accuracy from 8--12\% baseline to 91--93\% through layered input/output filtering and zero-trust validation; findings published at ICICC 2025.}
+        \resumeItemListEnd
+
+\resumeSubHeadingListEnd
+
+%-----------PROJECTS-----------
+\section{Projects}
+\resumeSubHeadingListStart
+
+    \resumeProjectHeading
+        {\textbf{XJailGuard: Explainable LLM Security Framework} $|$ \emph{Python, PyTorch, NLP, SHAP}}{}
+        \resumeItemListStart
+            \resumeItem{Architected a modular pipeline with independently configurable stages for input sanitization, intent classification, and output validation, enabling plug-and-play defense layer customization.}
+            \resumeItem{Implemented multi-turn detection using sliding-window contextual memory to catch chained jailbreaks that look harmless one message at a time.}
+            \resumeItem{Designed a cross-lingual threat detection module supporting 10+ languages by fine-tuning multilingual transformer models on adversarial prompt datasets.}
+            \resumeItem{Built a SHAP-based token attribution dashboard to visualize flagged prompt regions, reducing manual audit time and improving model interpretability for security analysts.}
+        \resumeItemListEnd
+
+    \resumeProjectHeading
+        {\textbf{D-namo: Leaderless Dynamo-Style Distributed Key-Value Store} $|$ \emph{Java 21, Spring Boot, Docker}}{}
+        \resumeItemListStart
+            \resumeItem{Built a leaderless Dynamo-style key-value store in Java 21 with consistent hashing, tunable N/R/W quorums, vector clocks, and hinted handoff, staying writable through node failures across a 5-node Docker cluster exposed over REST.}
+            \resumeItem{Implemented background Merkle-tree anti-entropy and read repair for leaderless self-healing, plus a live dashboard that visualizes the hash ring, node health, and conflicting versions in real time as nodes fail and rejoin.}
+        \resumeItemListEnd
+
+    \resumeProjectHeading
+        {\textbf{EventSphere: Scalable Event Booking Platform} $|$ \emph{Java 21, Spring Boot, Redis, PostgreSQL, Docker}}{}
+        \resumeItemListStart
+            \resumeItem{Architected a multi-event booking platform supporting high-concurrency seat reservations with a \textbf{Redis distributed lock} (\texttt{SET NX EX}) per seat to eliminate race conditions and double-booking under concurrent load.}
+            \resumeItem{Built a transactional booking workflow with simulated payment processing: failed payments automatically rollback seat reservations and release Redis locks, keeping state consistent end-to-end.}
+            \resumeItem{Implemented a hybrid authentication model: session-based auth for the server-rendered UI (Thymeleaf + HTMX) and JWT via HttpOnly cookies for REST APIs, with role-based access control across User, Organizer, and Admin roles.}
+            \resumeItem{Designed the system as a modular monolith with clean separation across Auth, Booking, Payment, and Admin modules, structured for future extraction into independent microservices.}
+        \resumeItemListEnd
+
+    \resumeProjectHeading
+        {\textbf{DCASS: Dynamic Context-Aware Semantic Steganography} $|$ \emph{Python, PyTorch, FAISS, FastAPI, Next.js}}{}
+        \resumeItemListStart
+            \resumeItem{Designed a zero-modification steganography system that encodes hidden messages by curating semantically aligned media from a corpus, defeating classical steganalysis without altering any carrier file.}
+            \resumeItem{Built a GAN-based traffic generator (GRU + Transformer, 1.2M parameters) that synthesizes human-like inter-transmission delays, keeping warden detection scores below 0.3 to evade behavioral analysis.}
+            \resumeItem{Trained a BiLSTM + Transformer adversarial warden (2.1M parameters) to classify bot vs. human traffic patterns, and a PPO reinforcement learning agent that adaptively balances throughput against detection risk.}
+            \resumeItem{Exposed the full pipeline via a FastAPI backend with multimodal support (text, image, audio via CLIP + Sentence Transformers + FAISS), containerized with multi-stage Docker builds and a Next.js frontend.}
+        \resumeItemListEnd
+
+\resumeSubHeadingListEnd
+
+%-----------TECHNICAL SKILLS-----------
+\section{Technical Skills}
+\begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+        \textbf{Programming Languages:} Python, Java, Go, TypeScript, C, JavaScript \\
+        \textbf{Backend \& Systems:} FastAPI, Spring Boot, SQLAlchemy (async), REST APIs, WebSockets, JWT Authentication, Redis, PostgreSQL, MongoDB \\
+        \textbf{AI / ML \& RAG:} PyTorch, Hugging Face Transformers, LangChain, Sentence Transformers, Milvus, Neo4j, Vector Embeddings, Adversarial ML, GANs, Explainable AI (SHAP) \\
+        \textbf{Security:} LLM Security, Prompt Injection Defense, OWASP Top 10 (LLM Applications), Threat Modeling, Penetration Testing \\
+        \textbf{DevOps \& Infrastructure:} Docker, Docker Compose, GitHub Actions, AWS S3, Firebase, Git, Linux, bash
+    }}
+\end{itemize}
+
+%-----------ACHIEVEMENTS & CERTIFICATIONS-----------
+\section{Achievements \& Certifications}
+\begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+        \textbf{Achievements:} Prof. CNR Rao Merit Scholarship $|$ Published Researcher at ICICC 2025 \\
+        \textbf{Certifications:} Cybersecurity Basics of Red Teaming
+    }}
+\end{itemize}
+
+\end{document}

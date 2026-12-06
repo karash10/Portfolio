@@ -76,7 +76,7 @@ export default function Hero() {
                   <span aria-hidden="true">&rarr;</span>
                 </TransitionLink>
                 <a
-                  href={personal.resumeLink}
+                  href={personal.resumeFile}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn btn-secondary w-full sm:w-auto"
